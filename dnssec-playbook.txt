@@ -33,6 +33,7 @@ sudo vim /etc/bind/named.conf.options
 sudo systemctl enable named
 sudo systemctl restart named
 sudo systemctl status named
+sudo ss -tulnp | grep ':53'
 sudo netstat -putan | grep 53
 
 
@@ -88,12 +89,14 @@ note: Algorithm 13, Elliptic Curve Digital Signing Algorithm (ECDSA) was selecte
 
 ; ZSK
 sudo dnssec-keygen -3 -a ECDSAP256SHA256 labx.dnssecsd.org
+sudo dnssec-keygen -a ECDSAP256SHA256 labx.dnssecsd.org (new)
 
 	"-3" enables the use of the NSEC3
 	"-a ECDSAP256SHA256" is an elliptic curve-based algorithm with a 256-bit key length.
 
 ; KSK
 sudo dnssec-keygen -f KSK -3 -a ECDSAP256SHA256 labx.dnssecsd.org
+sudo dnssec-keygen -f KSK -a ECDSAP256SHA256 labx.dnssecsd.org (new)
 
 	"-f KSK" generate Key Signing Key (KSK)
 	"-3" enables the use of the NSEC3
@@ -107,7 +110,8 @@ zone "labx.dnssecsd.org." {
         type master;
         file "master/db.labx.dnssecsd.org";
         masterfile-format text;
-        auto-dnssec maintain;
+        //auto-dnssec maintain;
+		dnssec-policy default;
         inline-signing yes;
         key-directory "/var/cache/bind/keys";
 };
